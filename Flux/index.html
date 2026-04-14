@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLUX — Your Personal AI System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Instrument+Sans:wght@300;400;500&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0f;--surface:#111118;--border:#1e1e2a;--accent:#7c6dfa;--accent2:#fa6d9a;--white:#f4f3ff;--muted:#5a596e;--light:#c8c7e8}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--white);font-family:'Instrument Sans',sans-serif;overflow-x:hidden}
+/* NAV */
+.nav{display:flex;justify-content:space-between;align-items:center;padding:22px 48px;position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(10,10,15,0.85);backdrop-filter:blur(16px);border-bottom:1px solid rgba(124,109,250,0.1)}
+.nav-logo{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;letter-spacing:4px;color:var(--accent);text-decoration:none}
+.nav-right{display:flex;gap:16px;align-items:center}
+.nav-link{font-size:12px;color:var(--muted);text-decoration:none;font-family:'Space Mono',monospace;letter-spacing:1px;transition:color .2s}
+.nav-link:hover{color:var(--white)}
+.nav-btn{background:var(--accent);color:#fff;border:none;padding:10px 22px;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;letter-spacing:1px;cursor:pointer;transition:all .2s;text-transform:uppercase}
+.nav-btn:hover{background:#6a5ce8;transform:translateY(-1px)}
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:160px 48px 100px;position:relative;overflow:hidden}
+.orb1{position:absolute;top:-150px;right:-150px;width:650px;height:650px;border-radius:50%;background:radial-gradient(circle,rgba(124,109,250,0.12) 0%,transparent 70%);pointer-events:none;animation:orb 7s ease-in-out infinite}
+.orb2{position:absolute;bottom:-200px;left:-100px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(250,109,154,0.07) 0%,transparent 70%);pointer-events:none;animation:orb 9s ease-in-out infinite reverse}
+@keyframes orb{0%,100%{transform:translate(0,0)}50%{transform:translate(20px,-20px)}}
+.hero-tag{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--accent);margin-bottom:20px;opacity:0;animation:up .7s .1s forwards}
+.hero-h1{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(60px,11vw,150px);line-height:.9;letter-spacing:-3px;margin-bottom:16px;opacity:0;animation:up .7s .25s forwards}
+.hero-h1 em{font-style:normal;color:var(--accent)}
+.hero-funny{font-size:clamp(14px,1.8vw,19px);color:var(--muted);margin-bottom:14px;opacity:0;animation:up .7s .38s forwards;line-height:1.5}
+.hero-funny span{color:var(--accent2)}
+.hero-desc{font-size:clamp(14px,1.5vw,17px);color:var(--light);max-width:540px;line-height:1.8;margin-bottom:44px;font-weight:300;opacity:0;animation:up .7s .5s forwards}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;opacity:0;animation:up .7s .62s forwards}
+.btn-p{background:var(--accent);color:#fff;border:none;padding:17px 38px;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;letter-spacing:.5px}
+.btn-p:hover{background:#6a5ce8;transform:translateY(-2px);box-shadow:0 14px 36px rgba(124,109,250,.3)}
+.btn-g{background:transparent;color:var(--white);border:1px solid var(--border);padding:17px 38px;font-family:'Syne',sans-serif;font-size:15px;cursor:pointer;transition:all .2s}
+.btn-g:hover{border-color:var(--accent);color:var(--accent)}
+.hero-note{font-size:12px;color:var(--muted);margin-top:16px;font-family:'Space Mono',monospace;opacity:0;animation:up .7s .75s forwards}
+.hero-note b{color:var(--accent)}
+@keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+/* TICKER */
+.ticker{background:var(--accent);padding:10px 0;overflow:hidden;white-space:nowrap}
+.ticker-t{display:inline-flex;animation:tick 28s linear infinite}
+.ti{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;letter-spacing:3px;padding:0 30px;color:rgba(255,255,255,.9)}
+.ts{opacity:.4;align-self:center}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+/* SECTIONS */
+.sec{padding:100px 48px}
+.sec-tag{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.sec-h{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(38px,6vw,78px);line-height:.95;margin-bottom:18px}
+.sec-p{font-size:16px;color:var(--muted);line-height:1.8;max-width:520px;font-weight:300}
+/* WHAT GRID */
+.what-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);margin-top:56px}
+.wc{background:var(--surface);padding:38px 30px;transition:background .3s;position:relative;overflow:hidden}
+.wc::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(124,109,250,.05),transparent);opacity:0;transition:opacity .3s}
+.wc:hover{background:#141420}
+.wc:hover::before{opacity:1}
+.wc-i{font-size:28px;margin-bottom:18px;display:block}
+.wc-t{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;margin-bottom:8px}
+.wc-d{font-size:13px;color:var(--muted);line-height:1.7}
+/* PROOF */
+.proof{padding:70px 48px;background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.proof-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);margin-top:40px}
+.pi{background:var(--surface);padding:36px 22px;text-align:center}
+.pn{font-family:'Syne',sans-serif;font-size:50px;font-weight:800;color:var(--accent);display:block;line-height:1}
+.pl{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-top:8px}
+/* REVIEWS */
+.rev-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:52px}
+.rc{background:var(--surface);border:1px solid var(--border);padding:26px;transition:border-color .3s}
+.rc:hover{border-color:rgba(124,109,250,.3)}
+.rs{color:var(--accent);font-size:12px;margin-bottom:12px;letter-spacing:2px}
+.rt{font-size:13px;color:var(--light);line-height:1.75;margin-bottom:16px;font-style:italic}
+.rn{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.rh{color:var(--accent);font-size:10px;font-family:'Space Mono',monospace}
+/* PRICING */
+.price-wrap{display:flex;justify-content:center;margin-top:52px}
+.price-card{background:var(--surface);border:1px solid rgba(124,109,250,.3);padding:50px;max-width:450px;width:100%;position:relative}
+.price-badge{position:absolute;top:-12px;left:28px;background:var(--accent);color:#fff;font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;padding:5px 13px;font-weight:700}
+.price-big{font-family:'Syne',sans-serif;font-size:86px;font-weight:800;line-height:1;color:var(--accent)}
+.price-big sup{font-size:30px;vertical-align:top;margin-top:12px}
+.price-mo{font-family:'Space Mono',monospace;font-size:12px;color:var(--muted);margin:4px 0 32px;letter-spacing:1px}
+.price-list{list-style:none;margin-bottom:32px}
+.price-list li{padding:10px 0;border-bottom:1px solid var(--border);font-size:14px;color:var(--light);display:flex;gap:10px;align-items:center}
+.price-list li::before{content:'✦';color:var(--accent);font-size:10px;flex-shrink:0}
+.price-note{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);text-align:center;margin-top:12px;letter-spacing:.5px;line-height:1.6}
+/* FAQ */
+.faq-wrap{max-width:700px;margin:50px auto 0}
+.fi{border-bottom:1px solid var(--border)}
+.fq{width:100%;background:none;border:none;color:var(--white);font-family:'Instrument Sans',sans-serif;font-size:15px;text-align:left;padding:20px 0;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:color .2s}
+.fq:hover{color:var(--accent)}
+.ficon{color:var(--accent);font-family:'Space Mono',monospace;font-size:17px;flex-shrink:0;transition:transform .3s}
+.fa{font-size:14px;color:var(--muted);line-height:1.8;max-height:0;overflow:hidden;transition:max-height .4s ease,padding .3s}
+.fi.open .fa{max-height:200px;padding-bottom:18px}
+.fi.open .ficon{transform:rotate(45deg)}
+/* FOOTER */
+footer{background:var(--surface);border-top:1px solid var(--border);padding:36px 48px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+.foot-logo{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;letter-spacing:4px;color:var(--accent)}
+.foot-links{display:flex;gap:24px;list-style:none}
+.foot-links a{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);text-decoration:none;letter-spacing:1px;text-transform:uppercase;transition:color .2s}
+.foot-links a:hover{color:var(--accent)}
+.foot-copy{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted)}
+/* CHAT */
+.chat-w{position:fixed;bottom:26px;right:26px;z-index:300}
+.chat-t{width:52px;height:52px;border-radius:50%;background:var(--accent);border:none;cursor:pointer;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 28px rgba(124,109,250,.4);transition:transform .2s;position:relative}
+.chat-t:hover{transform:scale(1.08)}
+.chat-ping{position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--accent);animation:ping 2s ease-out infinite;opacity:0}
+@keyframes ping{0%{transform:scale(1);opacity:.5}100%{transform:scale(1.65);opacity:0}}
+.chat-box{position:absolute;bottom:64px;right:0;width:320px;background:var(--surface);border:1px solid var(--border);display:none;flex-direction:column;overflow:hidden;box-shadow:0 20px 56px rgba(0,0,0,.7)}
+.chat-box.open{display:flex}
+.chat-hd{background:var(--accent);color:#fff;padding:13px 16px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;display:flex;justify-content:space-between;align-items:center;letter-spacing:1px}
+.chat-st{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:400;font-family:'Space Mono',monospace}
+.cdot{width:7px;height:7px;background:#fff;border-radius:50%;animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.chat-ms{height:220px;overflow-y:auto;padding:13px;display:flex;flex-direction:column;gap:9px}
+.chat-ms::-webkit-scrollbar{width:3px}
+.chat-ms::-webkit-scrollbar-thumb{background:var(--border)}
+.cmsg{max-width:83%;padding:9px 13px;font-size:13px;line-height:1.5}
+.cmsg.bot{background:var(--bg);color:var(--white);align-self:flex-start;border-left:2px solid var(--accent)}
+.cmsg.usr{background:var(--accent);color:#fff;align-self:flex-end}
+.chat-typ{display:none;align-self:flex-start;padding:7px 13px;background:var(--bg);border-left:2px solid var(--accent);font-size:11px;color:var(--muted);font-family:'Space Mono',monospace}
+.chat-typ.show{display:block}
+.chat-in{display:flex;border-top:1px solid var(--border)}
+.ci{flex:1;background:#0d0d12;border:none;color:var(--white);padding:12px 13px;font-family:'Instrument Sans',sans-serif;font-size:13px;outline:none}
+.ci::placeholder{color:var(--muted)}
+.cs{background:var(--accent);border:none;color:#fff;padding:12px 15px;cursor:pointer;font-family:'Space Mono',monospace;font-size:13px;font-weight:700;transition:background .2s}
+.cs:hover{background:#6a5ce8}
+/* ── APP ── */
+#app{display:none;min-height:100vh;flex-direction:column}
+#app.show{display:flex}
+.app-nav{display:flex;justify-content:space-between;align-items:center;padding:14px 28px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50}
+.app-logo{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;letter-spacing:4px;color:var(--accent)}
+.app-nr{display:flex;gap:10px;align-items:center}
+.trial-b{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--accent);border:1px solid rgba(124,109,250,.3);padding:6px 11px}
+.upg-btn{background:var(--accent);color:#fff;border:none;padding:8px 16px;font-family:'Space Mono',monospace;font-size:10px;font-weight:700;cursor:pointer;letter-spacing:1px;transition:background .2s}
+.upg-btn:hover{background:#6a5ce8}
+.app-body{display:flex;flex:1}
+/* SIDEBAR */
+.sidebar{width:210px;background:var(--surface);border-right:1px solid var(--border);padding:20px 0;flex-shrink:0}
+.sb-top{padding:0 16px 18px;border-bottom:1px solid var(--border);margin-bottom:14px}
+.sb-who{font-family:'Space Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:1px}
+.sb-name{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-top:3px}
+.sb-label{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;padding:0 16px;margin:0 0 5px}
+.sb-item{display:flex;align-items:center;gap:9px;padding:9px 16px;cursor:pointer;transition:background .2s;font-size:13px;color:var(--light);border:none;background:none;width:100%;text-align:left}
+.sb-item:hover{background:rgba(124,109,250,.08);color:var(--white)}
+.sb-item.active{background:rgba(124,109,250,.14);color:var(--accent)}
+.sb-item .si{font-size:15px;flex-shrink:0}
+/* MAIN */
+.app-main{flex:1;overflow-y:auto;padding:32px}
+/* ONBOARDING */
+.ob-wrap{max-width:620px;margin:0 auto}
+.ob-step{display:none}
+.ob-step.active{display:block}
+.ob-h{font-family:'Syne',sans-serif;font-size:clamp(26px,4vw,44px);font-weight:800;margin-bottom:8px}
+.ob-sub{font-size:14px;color:var(--muted);margin-bottom:30px;line-height:1.6}
+.goal-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:28px}
+.gc{background:var(--surface);border:1px solid var(--border);padding:18px;cursor:pointer;transition:all .2s;text-align:left}
+.gc:hover{border-color:var(--accent);background:rgba(124,109,250,.06)}
+.gc.sel{border-color:var(--accent);background:rgba(124,109,250,.12)}
+.gc-i{font-size:22px;margin-bottom:7px;display:block}
+.gc-n{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:3px}
+.gc-d{font-size:12px;color:var(--muted)}
+.ob-input{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--white);padding:13px 14px;font-family:'Instrument Sans',sans-serif;font-size:14px;outline:none;transition:border-color .2s;margin-bottom:11px}
+.ob-input:focus{border-color:var(--accent)}
+.ob-next{background:var(--accent);color:#fff;border:none;padding:15px 32px;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;width:100%}
+.ob-next:hover{background:#6a5ce8}
+/* BLUEPRINT */
+.bp-wrap{max-width:740px}
+.bp-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px;flex-wrap:wrap;gap:14px}
+.bp-title{font-family:'Syne',sans-serif;font-size:30px;font-weight:800}
+.bp-sub{font-size:13px;color:var(--muted);margin-top:3px}
+.regen{background:none;border:1px solid var(--border);color:var(--muted);padding:9px 16px;font-family:'Space Mono',monospace;font-size:10px;cursor:pointer;transition:all .2s;letter-spacing:1px}
+.regen:hover{border-color:var(--accent);color:var(--accent)}
+.plan-secs{display:flex;flex-direction:column;gap:14px}
+.ps{background:var(--surface);border:1px solid var(--border);padding:26px}
+.ps-h{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.ps-items{display:flex;flex-direction:column;gap:7px}
+.ps-item{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--light);line-height:1.6;padding:7px 0;border-bottom:1px solid rgba(30,30,42,.6)}
+.ps-item:last-child{border-bottom:none}
+.pdot{color:var(--accent);flex-shrink:0;margin-top:2px}
+.gen{text-align:center;padding:56px 20px;color:var(--muted)}
+.gen-spin{width:34px;height:34px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.gen-t{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:1px}
+/* TOOLS */
+.tool-wrap{max-width:580px}
+.t-lbl{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--muted);display:block;margin-bottom:7px;text-transform:uppercase}
+.t-in{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--white);padding:13px 14px;font-family:'Instrument Sans',sans-serif;font-size:14px;outline:none;transition:border-color .2s;margin-bottom:11px}
+.t-in:focus{border-color:var(--accent)}
+.t-sel{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--white);padding:12px 14px;font-family:'Instrument Sans',sans-serif;font-size:14px;outline:none;margin-bottom:11px;cursor:pointer}
+.t-sel:focus{border-color:var(--accent)}
+.t-row{display:flex;gap:0;margin:16px 0}
+.t-search{flex:1;background:var(--surface);border:1px solid var(--border);border-right:none;color:var(--white);padding:13px 14px;font-family:'Instrument Sans',sans-serif;font-size:14px;outline:none}
+.t-search:focus{border-color:var(--accent)}
+.t-go{background:var(--accent);color:#fff;border:none;padding:13px 22px;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;cursor:pointer;letter-spacing:1px;transition:background .2s}
+.t-go:hover{background:#6a5ce8}
+.t-res{background:var(--surface);border:1px solid var(--border);padding:22px;margin-top:14px;display:none}
+.t-res.show{display:block}
+.res-status{font-family:'Syne',sans-serif;font-size:21px;font-weight:800;margin-bottom:10px}
+.res-status.safe{color:#4ade80}.res-status.warn{color:#facc15}.res-status.scam{color:#f87171}
+/* COMMUNITY */
+.comm-wrap{display:flex;flex-direction:column;max-height:680px}
+.comm-ms{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:11px;background:var(--surface);border:1px solid var(--border);min-height:360px;max-height:480px}
+.comm-ms::-webkit-scrollbar{width:3px}
+.comm-ms::-webkit-scrollbar-thumb{background:var(--border)}
+.comm-msg{display:flex;gap:9px;align-items:flex-start}
+.comm-av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:11px;font-weight:800;flex-shrink:0}
+.comm-b{background:var(--bg);padding:9px 12px;flex:1}
+.comm-n{font-family:'Space Mono',monospace;font-size:10px;color:var(--accent);margin-bottom:3px;letter-spacing:1px}
+.comm-txt{font-size:13px;color:var(--light);line-height:1.6}
+.comm-tm{font-size:10px;color:var(--muted);margin-top:3px;font-family:'Space Mono',monospace}
+.comm-ir{display:flex;margin-top:8px}
+.comm-cin{flex:1;background:var(--surface);border:1px solid var(--border);border-right:none;color:var(--white);padding:13px 14px;font-family:'Instrument Sans',sans-serif;font-size:13px;outline:none}
+.comm-cin::placeholder{color:var(--muted)}
+.comm-csend{background:var(--accent);color:#fff;border:none;padding:13px 18px;font-family:'Space Mono',monospace;font-size:13px;cursor:pointer;transition:background .2s}
+.comm-csend:hover{background:#6a5ce8}
+.mb{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);padding:8px 0;letter-spacing:1px;display:flex;align-items:center;gap:5px}
+.mdot{width:6px;height:6px;background:#4ade80;border-radius:50%}
+/* UPGRADE MODAL */
+.upg-ov{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:400;display:none;align-items:center;justify-content:center;backdrop-filter:blur(8px)}
+.upg-ov.open{display:flex}
+.upg-modal{background:var(--surface);border:1px solid rgba(124,109,250,.3);padding:46px;max-width:490px;width:100%;position:relative}
+.upg-cl{position:absolute;top:14px;right:14px;background:none;border:none;color:var(--muted);font-size:17px;cursor:pointer;transition:color .2s}
+.upg-cl:hover{color:var(--white)}
+.upg-h{font-family:'Syne',sans-serif;font-size:34px;font-weight:800;margin-bottom:5px}
+.upg-s{font-size:12px;color:var(--muted);margin-bottom:24px;font-family:'Space Mono',monospace;letter-spacing:.5px}
+.upg-s b{color:var(--accent)}
+.ms{display:none}
+.ms.active{display:block}
+.m-in{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--white);padding:12px 13px;font-family:'Instrument Sans',sans-serif;font-size:14px;outline:none;transition:border-color .2s;margin-bottom:11px}
+.m-in:focus{border-color:var(--accent)}
+.cry-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:18px}
+.co{border:1px solid var(--border);background:var(--bg);color:var(--muted);padding:10px;font-family:'Space Mono',monospace;font-size:10px;text-align:center;cursor:pointer;transition:all .2s;letter-spacing:1px}
+.co:hover,.co.sel{border-color:var(--accent);color:var(--accent);background:rgba(124,109,250,.06)}
+.addr-box{background:var(--bg);border:1px solid var(--accent);padding:13px;margin:14px 0;font-family:'Space Mono',monospace;font-size:11px;color:var(--accent);word-break:break-all;line-height:1.6}
+.pay-big{font-family:'Syne',sans-serif;font-size:38px;font-weight:800;color:var(--accent)}
+.pay-sm{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:10px}
+.copy-a{background:none;border:1px solid var(--border);color:var(--muted);padding:6px 13px;font-family:'Space Mono',monospace;font-size:10px;cursor:pointer;transition:all .2s;letter-spacing:1px;margin-top:5px}
+.copy-a:hover{border-color:var(--accent);color:var(--accent)}
+.pay-ck{display:flex;align-items:center;gap:7px;font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);margin-top:13px}
+.ms-spin{width:11px;height:11px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+.succ-w{text-align:center;padding:18px 0}
+.succ-e{font-size:52px;margin-bottom:14px}
+/* REVEAL */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .6s ease,transform .6s ease}
+.rv.vis{opacity:1;transform:translateY(0)}
+/* MOBILE */
+@media(max-width:768px){
+  .nav{padding:14px 18px}
+  .nav-link{display:none}
+  .hero{padding:120px 18px 60px}
+  .sec{padding:65px 18px}
+  .what-grid,.proof-grid,.rev-grid{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .app-main{padding:18px}
+  .goal-grid{grid-template-columns:1fr}
+  footer{flex-direction:column;gap:14px;padding:24px 18px}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ LANDING ══════════ -->
+<div id="landing">
+<nav class="nav">
+  <a class="nav-logo" href="#">FLUX</a>
+  <div class="nav-right">
+    <a class="nav-link" href="#how">How it works</a>
+    <a class="nav-link" href="#pricing">Pricing</a>
+    <button class="nav-btn" onclick="startTrial()">Try Free</button>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="orb1"></div><div class="orb2"></div>
+  <p class="hero-tag">// your personal AI system</p>
+  <h1 class="hero-h1">YOUR<br>UNFAIR<br><em>EDGE.</em></h1>
+  <p class="hero-funny">whether you want to learn to larp properly, fix your diet, build something real — <span>we got you.</span></p>
+  <p class="hero-desc">Tell FLUX what you actually need. Get a real personalized plan. Gym, crypto, making money online, business building, daily structure — built around YOUR life, not a template.</p>
+  <div class="hero-btns">
+    <button class="btn-p" onclick="startTrial()">Start Free — No Card Needed</button>
+    <button class="btn-g" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">See What It Does</button>
+  </div>
+  <p class="hero-note">3-day free trial · Then <b>$12.99/month</b> · Crypto only · Cancel anytime</p>
+</section>
+
+<div class="ticker"><div class="ticker-t">
+  <span class="ti">GYM PLAN</span><span class="ts">◆</span><span class="ti">CRYPTO CHECK</span><span class="ts">◆</span><span class="ti">MAKE MONEY ONLINE</span><span class="ts">◆</span><span class="ti">LOOKSMAXX</span><span class="ts">◆</span><span class="ti">DAILY STRUCTURE</span><span class="ts">◆</span><span class="ti">BUILD A BUSINESS</span><span class="ts">◆</span><span class="ti">GYM PLAN</span><span class="ts">◆</span><span class="ti">CRYPTO CHECK</span><span class="ts">◆</span><span class="ti">MAKE MONEY ONLINE</span><span class="ts">◆</span><span class="ti">LOOKSMAXX</span><span class="ts">◆</span><span class="ti">DAILY STRUCTURE</span><span class="ts">◆</span><span class="ti">BUILD A BUSINESS</span><span class="ts">◆</span>
+</div></div>
+
+<section class="sec" id="how">
+  <p class="sec-tag rv">// what flux actually does</p>
+  <h2 class="sec-h rv">NOT A COURSE.<br>A SYSTEM.</h2>
+  <p class="sec-p rv">You tell it your actual situation. It builds around your real life — not some generic template some guru made.</p>
+  <div class="what-grid">
+    <div class="wc rv"><span class="wc-i">🧠</span><h3 class="wc-t">AI Blueprint</h3><p class="wc-d">Answer 5 questions. Get a full personalized 90-day plan for your exact goals and lifestyle.</p></div>
+    <div class="wc rv"><span class="wc-i">🔍</span><h3 class="wc-t">Crypto Scam Checker</h3><p class="wc-d">Paste any token or project. FLUX flags the red flags before you find out the hard way.</p></div>
+    <div class="wc rv"><span class="wc-i">💰</span><h3 class="wc-t">Make Money Online</h3><p class="wc-d">Based on your time, skills and situation — FLUX maps your fastest realistic path to income.</p></div>
+    <div class="wc rv"><span class="wc-i">🏗️</span><h3 class="wc-t">Business Builder</h3><p class="wc-d">Got an idea? FLUX maps out the product, pricing, and marketing. You just execute.</p></div>
+    <div class="wc rv"><span class="wc-i">📅</span><h3 class="wc-t">Daily Structure</h3><p class="wc-d">Get home and don't know what to do? FLUX builds your actual day. No 5AM cult required.</p></div>
+    <div class="wc rv"><span class="wc-i">💬</span><h3 class="wc-t">Members Community</h3><p class="wc-d">Live chat with real people doing real things. Paying members only — worth actually being in.</p></div>
+  </div>
+</section>
+
+<div class="proof rv">
+  <div style="padding:0 48px 0"><p class="sec-tag">// the numbers</p></div>
+  <div class="proof-grid">
+    <div class="pi"><span class="pn">9.2K+</span><span class="pl">Plans Built</span></div>
+    <div class="pi"><span class="pn">2.4K+</span><span class="pl">Active Members</span></div>
+    <div class="pi"><span class="pn">90</span><span class="pl">Day Blueprints</span></div>
+    <div class="pi"><span class="pn">4.8★</span><span class="pl">Avg Rating</span></div>
+  </div>
+</div>
+
+<section class="sec">
+  <p class="sec-tag rv">// real talk</p>
+  <h2 class="sec-h rv">WHAT THEY SAID.</h2>
+  <div class="rev-grid">
+    <div class="rc rv"><div class="rs">★★★★★</div><p class="rt">"gave this a try not really expecting much ngl. my boy sent me the link. but lowkey the plan it gave me was actually specific to my situation. been locked in for 3 weeks fr"</p><span class="rn">Marcus T. </span><span class="rh">@mrcst__</span></div>
+    <div class="rc rv"><div class="rs">★★★★★</div><p class="rt">"everything online is a scam usually. this one is different. didn't give me generic advice it actually asked about MY situation. the crypto checker saved me from an obvious rug too"</p><span class="rn">Jaylen R. </span><span class="rh">@jaylen.rnz</span></div>
+    <div class="rc rv"><div class="rs">★★★★☆</div><p class="rt">"the business builder section is lowkey the most useful thing. told it what i wanted to build and it mapped out the whole thing. wish i had this 2 years ago honestly"</p><span class="rn">Dre K. </span><span class="rh">@drek.wav</span></div>
+  </div>
+</section>
+
+<section class="sec" id="pricing" style="background:var(--surface);border-top:1px solid var(--border);text-align:center">
+  <p class="sec-tag rv">// pricing</p>
+  <h2 class="sec-h rv">ONE PLAN. EVERYTHING.</h2>
+  <div class="price-wrap">
+    <div class="price-card rv">
+      <div class="price-badge">Most popular</div>
+      <div class="price-big"><sup>$</sup>12<span style="font-size:38px">.99</span></div>
+      <div class="price-mo">per month · cancel anytime</div>
+      <ul class="price-list">
+        <li>Full AI Blueprint Generator</li><li>Crypto Scam Checker</li><li>Make Money Online Roadmap</li>
+        <li>Business Builder Tool</li><li>Daily Structure System</li><li>Members-Only Live Community</li>
+        <li>Priority Support</li><li>Any crypto accepted</li>
+      </ul>
+      <button class="btn-p" style="width:100%" onclick="startTrial()">Start 3-Day Free Trial</button>
+      <p class="price-note">No card needed. Crypto only after trial. Access unlocks the second payment confirms.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="faq" style="text-align:center">
+  <p class="sec-tag rv">// faq</p>
+  <h2 class="sec-h rv">QUESTIONS.</h2>
+  <div class="faq-wrap" style="text-align:left">
+    <div class="fi rv"><button class="fq" onclick="tF(this)">How does the free trial work?<span class="ficon">+</span></button><div class="fa">You get 3 full days — every feature, the community, everything. No payment info needed until after your trial ends. Cancel before day 4 and you owe nothing.</div></div>
+    <div class="fi rv"><button class="fq" onclick="tF(this)">Why only crypto payments?<span class="ficon">+</span></button><div class="fa">Crypto is instant, global and private. No geographic restrictions. No banks taking cuts. You pay, it confirms on-chain, you're in — that's it.</div></div>
+    <div class="fi rv"><button class="fq" onclick="tF(this)">What if I don't go to the gym or do any of that?<span class="ficon">+</span></button><div class="fa">Then FLUX builds around what you actually do. Gaming, tennis, whatever your life is. No judgment.</div></div>
+    <div class="fi rv"><button class="fq" onclick="tF(this)">How fast do I get access after paying?<span class="ficon">+</span></button><div class="fa">Instantly. The moment your payment confirms on-chain, your account upgrades. Fully automated.</div></div>
+    <div class="fi rv"><button class="fq" onclick="tF(this)">Is the community active?<span class="ficon">+</span></button><div class="fa">Paying members only — no bots, no lurkers. Real people working on real things. That's the only reason it's worth being in.</div></div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-logo">FLUX</div>
+  <ul class="foot-links"><li><a href="#how">How It Works</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#faq">FAQ</a></li></ul>
+  <span class="foot-copy">© 2026 FLUX. All rights reserved.</span>
+</footer>
+</div><!-- /landing -->
+
+<!-- ══════════ APP ══════════ -->
+<div id="app">
+<nav class="app-nav">
+  <div class="app-logo">FLUX</div>
+  <div class="app-nr">
+    <span class="trial-b" id="trialBadge">FREE TRIAL — 3 DAYS LEFT</span>
+    <button class="upg-btn" onclick="openUpg()">Upgrade $12.99/mo</button>
+  </div>
+</nav>
+<div class="app-body">
+  <div class="sidebar">
+    <div class="sb-top"><div class="sb-who">LOGGED IN AS</div><div class="sb-name" id="sbName">—</div></div>
+    <div style="padding:0 0 8px"><div class="sb-label" style="margin-bottom:6px">Main</div>
+      <button class="sb-item active" onclick="showSec('blueprint',this)"><span class="si">🧠</span>My Blueprint</button>
+      <button class="sb-item" onclick="showSec('crypto',this)"><span class="si">🔍</span>Crypto Checker</button>
+      <button class="sb-item" onclick="showSec('money',this)"><span class="si">💰</span>Make Money</button>
+      <button class="sb-item" onclick="showSec('business',this)"><span class="si">🏗️</span>Business Builder</button>
+      <button class="sb-item" onclick="showSec('structure',this)"><span class="si">📅</span>Daily Structure</button>
+    </div>
+    <div style="padding:8px 0 0;border-top:1px solid var(--border)"><div class="sb-label" style="margin:10px 0 6px">Community</div>
+      <button class="sb-item" onclick="showSec('community',this)"><span class="si">💬</span>Live Chat</button>
+    </div>
+  </div>
+
+  <main class="app-main">
+    <!-- ONBOARDING -->
+    <div id="sec-onboard" class="ob-wrap">
+      <div class="ob-step active" id="ob1">
+        <h2 class="ob-h">What do you actually need?</h2>
+        <p class="ob-sub">Pick everything that applies. Gamer, gym bro, student, hustler — FLUX builds around your real life, no judgment.</p>
+        <div class="goal-grid">
+          <div class="gc" onclick="togG(this,'gym')"><span class="gc-i">🏋️</span><div class="gc-n">Gym & Fitness</div><div class="gc-d">Custom split built around your schedule and goal</div></div>
+          <div class="gc" onclick="togG(this,'money')"><span class="gc-i">💰</span><div class="gc-n">Make Money Online</div><div class="gc-d">Fastest path to income based on your actual skills</div></div>
+          <div class="gc" onclick="togG(this,'crypto')"><span class="gc-i">📊</span><div class="gc-n">Crypto & Investing</div><div class="gc-d">Where to start, what to avoid, how not to get rugged</div></div>
+          <div class="gc" onclick="togG(this,'business')"><span class="gc-i">🏗️</span><div class="gc-n">Build a Business</div><div class="gc-d">Product, pricing, marketing — mapped out to execute</div></div>
+          <div class="gc" onclick="togG(this,'looks')"><span class="gc-i">🪞</span><div class="gc-n">Looksmaxxing</div><div class="gc-d">Skin, hair, style, physique — the full glow up plan</div></div>
+          <div class="gc" onclick="togG(this,'structure')"><span class="gc-i">📅</span><div class="gc-n">Daily Structure</div><div class="gc-d">Lost after school or work? We fix that</div></div>
+        </div>
+        <button class="ob-next" onclick="goOb2()">Continue →</button>
+      </div>
+      <div class="ob-step" id="ob2">
+        <h2 class="ob-h">Quick intro</h2>
+        <p class="ob-sub">The more real you are, the better your plan. Nobody's watching.</p>
+        <label class="t-lbl">Your age</label>
+        <input class="ob-input" id="ob-age" type="number" placeholder="e.g. 19">
+        <label class="t-lbl">Your current situation in one sentence</label>
+        <input class="ob-input" id="ob-sit" placeholder="e.g. student, broke, no discipline, want to get my life together">
+        <label class="t-lbl">Biggest thing holding you back right now</label>
+        <input class="ob-input" id="ob-blk" placeholder="be honest">
+        <label class="t-lbl">What does your life look like in 90 days?</label>
+        <input class="ob-input" id="ob-g" placeholder="whatever it actually is, not what sounds good">
+        <button class="ob-next" onclick="doBuild()">Build My Blueprint →</button>
+      </div>
+    </div>
+
+    <!-- BLUEPRINT -->
+    <div id="sec-blueprint" style="display:none">
+      <div class="bp-wrap">
+        <div class="bp-head">
+          <div><h2 class="bp-title">Your Blueprint</h2><p class="bp-sub" id="bpSub">Personalized 90-day plan</p></div>
+          <button class="regen" onclick="genBP()">↺ Regenerate</button>
+        </div>
+        <div id="bpContent"><div class="gen"><div class="gen-spin"></div><div class="gen-t">Building your plan...</div></div></div>
+      </div>
+    </div>
+
+    <!-- CRYPTO -->
+    <div id="sec-crypto" style="display:none">
+      <div class="tool-wrap">
+        <p class="sec-tag">// crypto scam checker</p>
+        <h2 class="ob-h" style="margin-bottom:8px">Crypto Checker</h2>
+        <p style="color:var(--muted);font-size:14px;margin-bottom:4px;line-height:1.7">Paste any token, ticker, or contract address. FLUX checks for red flags before you lose your bag.</p>
+        <div class="t-row">
+          <input class="t-search" id="cryptoIn" placeholder="Token name, ticker, or contract..." onkeydown="if(event.key==='Enter')doCrypto()">
+          <button class="t-go" onclick="doCrypto()">CHECK →</button>
+        </div>
+        <div class="t-res" id="cryptoRes">
+          <div class="res-status" id="rStatus"></div>
+          <div id="rBody" style="font-size:13px;color:var(--light);line-height:1.8"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MONEY -->
+    <div id="sec-money" style="display:none">
+      <div class="tool-wrap">
+        <p class="sec-tag">// make money online</p>
+        <h2 class="ob-h" style="margin-bottom:8px">Your Money Roadmap</h2>
+        <p style="color:var(--muted);font-size:14px;margin-bottom:20px;line-height:1.7">Tell FLUX your situation. Get your fastest realistic path to online income.</p>
+        <label class="t-lbl">Hours per day you can actually put in</label>
+        <select class="t-sel" id="mHours"><option value="1">Less than 1 hour</option><option value="2">1–2 hours</option><option value="3" selected>2–4 hours</option><option value="6">4+ hours</option></select>
+        <label class="t-lbl">Any skills you have (anything counts)</label>
+        <input class="ob-input" id="mSkills" placeholder="e.g. editing, coding, writing, talking, gaming...">
+        <label class="t-lbl">Starting budget</label>
+        <select class="t-sel" id="mBudget"><option value="0">$0 — literally nothing</option><option value="50">Under $50</option><option value="200">$50–$200</option><option value="500">$200+</option></select>
+        <button class="ob-next" onclick="doMoney()">Build My Roadmap →</button>
+        <div class="t-res" id="moneyRes"><div id="moneyBody"></div></div>
+      </div>
+    </div>
+
+    <!-- BUSINESS -->
+    <div id="sec-business" style="display:none">
+      <div class="tool-wrap">
+        <p class="sec-tag">// business builder</p>
+        <h2 class="ob-h" style="margin-bottom:8px">Build Something Real</h2>
+        <p style="color:var(--muted);font-size:14px;margin-bottom:20px;line-height:1.7">Give FLUX your idea — rough is fine. It maps out exactly what to do.</p>
+        <label class="t-lbl">Your idea (rough is fine)</label>
+        <input class="ob-input" id="bizIdea" placeholder="e.g. sell gym courses on tiktok, build an AI tool, dropship...">
+        <label class="t-lbl">Your current resources</label>
+        <input class="ob-input" id="bizRes" placeholder="e.g. $200, laptop, phone, social following, nothing yet...">
+        <button class="ob-next" onclick="doBiz()">Map It Out →</button>
+        <div class="t-res" id="bizResult"><div id="bizBody"></div></div>
+      </div>
+    </div>
+
+    <!-- STRUCTURE -->
+    <div id="sec-structure" style="display:none">
+      <div class="tool-wrap">
+        <p class="sec-tag">// daily structure</p>
+        <h2 class="ob-h" style="margin-bottom:8px">Your Daily System</h2>
+        <p style="color:var(--muted);font-size:14px;margin-bottom:20px;line-height:1.7">Tell FLUX your actual day. Get a real schedule — not a 5AM motivational speech.</p>
+        <label class="t-lbl">Your typical day (when you wake up, school/work hours)</label>
+        <input class="ob-input" id="strSched" placeholder="e.g. school 8am–3pm, then free until midnight">
+        <label class="t-lbl">What you actually do with free time right now</label>
+        <input class="ob-input" id="strNow" placeholder="be real — game, scroll, sleep...">
+        <label class="t-lbl">What you want to change or add</label>
+        <input class="ob-input" id="strWant" placeholder="e.g. gym, reading, working on my business...">
+        <button class="ob-next" onclick="doStructure()">Build My Schedule →</button>
+        <div class="t-res" id="strResult"><div id="strBody"></div></div>
+      </div>
+    </div>
+
+    <!-- COMMUNITY -->
+    <div id="sec-community" style="display:none">
+      <p class="sec-tag">// members only</p>
+      <h2 class="ob-h" style="margin-bottom:6px">Live Community</h2>
+      <div class="mb"><div class="mdot"></div><span id="mCount">47 members online</span></div>
+      <div class="comm-wrap">
+        <div class="comm-ms" id="commMsgs"></div>
+        <div class="comm-ir">
+          <input class="comm-cin" id="commIn" placeholder="Say something..." onkeydown="if(event.key==='Enter')sendComm()">
+          <button class="comm-csend" onclick="sendComm()">→</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</div><!-- /app -->
+
+<!-- UPGRADE MODAL -->
+<div class="upg-ov" id="upgOv" onclick="closeUpgOut(event)">
+  <div class="upg-modal">
+    <button class="upg-cl" onclick="closeUpg()">✕</button>
+    <div class="ms active" id="ms1">
+      <h2 class="upg-h">UPGRADE</h2>
+      <p class="upg-s">Keep full access after trial · <b>$12.99/month</b></p>
+      <label class="t-lbl">Email</label><input class="m-in" id="upEmail" type="email" placeholder="you@email.com">
+      <label class="t-lbl">Password</label><input class="m-in" id="upPass" type="password" placeholder="min 8 characters">
+      <button class="btn-p" style="width:100%;margin-top:4px" onclick="goMs2()">Continue →</button>
+    </div>
+    <div class="ms" id="ms2">
+      <h2 class="upg-h">PAY WITH CRYPTO</h2>
+      <p class="upg-s">Choose your coin — amount auto-converts.</p>
+      <div class="cry-grid">
+        <button class="co sel" onclick="selC(this,'USDT')">USDT</button>
+        <button class="co" onclick="selC(this,'BTC')">BTC</button>
+        <button class="co" onclick="selC(this,'ETH')">ETH</button>
+        <button class="co" onclick="selC(this,'BNB')">BNB</button>
+        <button class="co" onclick="selC(this,'LTC')">LTC</button>
+        <button class="co" onclick="selC(this,'SOL')">SOL</button>
+      </div>
+      <button class="btn-p" style="width:100%" onclick="goMs3()">Generate Address →</button>
+      <div style="margin-top:10px"><button onclick="showMs(1)" style="background:none;border:none;color:var(--muted);font-family:'Space Mono',monospace;font-size:10px;cursor:pointer;letter-spacing:1px">← Back</button></div>
+    </div>
+    <div class="ms" id="ms3">
+      <h2 class="upg-h">SEND PAYMENT</h2>
+      <p class="upg-s">Send exactly this amount to the address below.</p>
+      <div class="pay-big" id="payAmt">12.99 USDT</div>
+      <div class="pay-sm" id="payUsdLbl">≈ $12.99 USD — first month</div>
+      <label class="t-lbl">Payment Address</label>
+      <div class="addr-box" id="addrBox">Generating your address...</div>
+      <button class="copy-a" onclick="doCopyAddr()">Copy Address</button>
+      <div class="pay-ck"><div class="ms-spin"></div><span>Waiting for on-chain confirmation...</span></div>
+      <p style="font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);margin-top:13px;line-height:1.6">Access unlocks automatically. Usually under 2 min for USDT TRC20.</p>
+    </div>
+    <div class="ms" id="ms4">
+      <div class="succ-w">
+        <div class="succ-e">⚡</div>
+        <h2 class="upg-h">YOU'RE IN.</h2>
+        <p style="color:var(--muted);font-size:14px;margin:12px 0 26px;line-height:1.7">Payment confirmed. Full access unlocked. Keep building.</p>
+        <button class="btn-p" onclick="closeUpg()">Back to FLUX →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CHAT WIDGET -->
+<div class="chat-w" id="chatW">
+  <div class="chat-box" id="chatBox">
+    <div class="chat-hd"><span>FLUX</span><div class="chat-st"><div class="cdot"></div><span>Online</span></div></div>
+    <div class="chat-ms" id="chatMs"><div class="cmsg bot">what's good — ask me anything about FLUX 👋</div></div>
+    <div class="chat-typ" id="chatTyp">typing...</div>
+    <div class="chat-in">
+      <input class="ci" id="chatIn" placeholder="Ask anything..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="cs" onclick="sendChat()">→</button>
+    </div>
+  </div>
+  <button class="chat-t" onclick="togChat()"><div class="chat-ping"></div>💬</button>
+</div>
+
+<script>
+// ── CONFIG ──
+const NP_KEY = 'V7SK71Z-FF6M5T1-GX97Z3D-X5ZCFJ7'; // paste your NOWPayments key here
+const API = '/api/ai';
+const PRICE = 12.99;
+
+// ── STATE ──
+let goals = [], profile = {}, selCrypto = 'USDT', chatOpen = false, commInited = false;
+
+// ── SCROLL REVEAL ──
+const rvEls = document.querySelectorAll('.rv');
+const rvObs = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting) e.target.classList.add('vis'); }), {threshold:.08});
+rvEls.forEach(r => rvObs.observe(r));
+
+// ── FAQ ──
+function tF(btn) { btn.parentElement.classList.toggle('open'); }
+
+// ── LANDING → APP ──
+function startTrial() {
+  document.getElementById('landing').style.display = 'none';
+  document.getElementById('chatW').style.display = 'none';
+  document.getElementById('app').classList.add('show');
+  document.getElementById('sec-onboard').style.display = 'block';
+}
+
+// ── ONBOARDING ──
+function togG(el, g) {
+  el.classList.toggle('sel');
+  goals = el.classList.contains('sel') ? [...goals, g] : goals.filter(x => x !== g);
+}
+function goOb2() {
+  if (!goals.length) { alert('Pick at least one.'); return; }
+  document.getElementById('ob1').classList.remove('active');
+  document.getElementById('ob2').classList.add('active');
+}
+async function doBuild() {
+  const age = document.getElementById('ob-age').value.trim();
+  const sit = document.getElementById('ob-sit').value.trim();
+  const blk = document.getElementById('ob-blk').value.trim();
+  const g = document.getElementById('ob-g').value.trim();
+  if (!age || !sit || !g) { alert('Fill in all fields.'); return; }
+  profile = { age, sit, blk, g, goals };
+  document.getElementById('sbName').textContent = sit.slice(0,24) + (sit.length > 24 ? '…' : '');
+  document.getElementById('sec-onboard').style.display = 'none';
+  showSec('blueprint', document.querySelector('.sb-item'));
+  await genBP();
+}
+
+// ── BLUEPRINT ──
+async function genBP() {
+  document.getElementById('bpContent').innerHTML = `<div class="gen"><div class="gen-spin"></div><div class="gen-t">Building your personal blueprint...</div></div>`;
+  document.getElementById('bpSub').textContent = `Built for: ${profile.sit}`;
+  const prompt = `You are FLUX — a no-nonsense AI personal advisor for young people. Build a specific, detailed 90-day blueprint.
+
+User:
+- Age: ${profile.age}
+- Situation: ${profile.sit}
+- Biggest blocker: ${profile.blk}
+- 90-day goal: ${profile.g}
+- Focus areas: ${profile.goals.join(', ')}
+
+Return ONLY valid JSON, no markdown:
+{"sections":[{"title":"emoji + section name","items":["specific actionable item","specific actionable item","specific actionable item","specific actionable item"]}]}
+
+Rules: 3-5 sections. 4-5 items each. SPECIFIC to their situation, not generic. Direct and practical tone. No fluff.`;
+  try {
+    const r = await fetch(API, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
+    const d = await r.json();
+    const raw = d.content.map(c=>c.text||'').join('').replace(/```json|```/g,'').trim();
+    const p = JSON.parse(raw);
+    document.getElementById('bpContent').innerHTML = `<div class="plan-secs">${p.sections.map(s=>`<div class="ps"><div class="ps-h">${s.title}</div><div class="ps-items">${s.items.map(i=>`<div class="ps-item"><span class="pdot">→</span><span>${i}</span></div>`).join('')}</div></div>`).join('')}</div>`;
+  } catch(e) {
+    document.getElementById('bpContent').innerHTML = `<div style="color:var(--muted);padding:20px;font-size:14px">Error building blueprint. Check that your API key is set up and try again.</div>`;
+  }
+}
+
+// ── SECTION SWITCHING ──
+function showSec(name, el) {
+  ['blueprint','crypto','money','business','structure','community','onboard'].forEach(s => {
+    const x = document.getElementById('sec-'+s);
+    if(x) x.style.display = 'none';
+  });
+  const t = document.getElementById('sec-'+name);
+  if(t) t.style.display = 'block';
+  document.querySelectorAll('.sb-item').forEach(b => b.classList.remove('active'));
+  if(el) el.classList.add('active');
+  if(name === 'community') initComm();
+}
+
+// ── CRYPTO CHECKER ──
+async function doCrypto() {
+  const val = document.getElementById('cryptoIn').value.trim();
+  if(!val) return;
+  const res = document.getElementById('cryptoRes');
+  const st = document.getElementById('rStatus');
+  const bd = document.getElementById('rBody');
+  res.classList.add('show');
+  st.className = 'res-status'; st.textContent = 'Analyzing...'; bd.innerHTML = '';
+  const prompt = `You are FLUX crypto analyst. Analyze: "${val}"\nReply ONLY with valid JSON:\n{"status":"SAFE" or "CAUTION" or "LIKELY SCAM","summary":"2-3 sentences direct honest assessment. If you don't recognize it say so and explain what to look for.","redFlags":["flag1","flag2"],"verdict":"one sentence final take"}`;
+  try {
+    const r = await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:400,messages:[{role:'user',content:prompt}]})});
+    const d = await r.json();
+    const raw = d.content.map(c=>c.text||'').join('').replace(/```json|```/g,'').trim();
+    const p = JSON.parse(raw);
+    st.textContent = p.status;
+    st.classList.add(p.status==='SAFE'?'safe':p.status==='CAUTION'?'warn':'scam');
+    bd.innerHTML = `<p style="margin-bottom:11px">${p.summary}</p>${p.redFlags?.length?`<p style="color:var(--muted);font-size:11px;margin-bottom:7px;font-family:'Space Mono',monospace;letter-spacing:1px">RED FLAGS:</p><div style="display:flex;flex-direction:column;gap:5px;margin-bottom:12px">${p.redFlags.map(f=>`<div style="font-size:13px;color:#f87171;display:flex;gap:7px"><span>⚠</span><span>${f}</span></div>`).join('')}</div>`:''}<p style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700">${p.verdict}</p>`;
+  } catch(e) { st.textContent='ERROR'; bd.textContent='Could not analyze. Check connection.'; }
+}
+
+// ── MONEY ROADMAP ──
+async function doMoney() {
+  const hours = document.getElementById('mHours').value;
+  const skills = document.getElementById('mSkills').value.trim();
+  const budget = document.getElementById('mBudget').value;
+  const res = document.getElementById('moneyRes'); const bd = document.getElementById('moneyBody');
+  res.classList.add('show');
+  bd.innerHTML = `<div class="gen"><div class="gen-spin"></div><div class="gen-t">Building your roadmap...</div></div>`;
+  const prompt = `You are FLUX. Personalized make-money-online roadmap.\nHours/day: ${hours}. Skills: "${skills||'none'}". Budget: $${budget}.\nReply ONLY with valid JSON:\n{"title":"Best path name","steps":["step1","step2","step3","step4","step5"],"timeline":"realistic timeframe","warning":"one honest warning"}`;
+  try {
+    const r = await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:500,messages:[{role:'user',content:prompt}]})});
+    const d = await r.json();
+    const raw = d.content.map(c=>c.text||'').join('').replace(/```json|```/g,'').trim();
+    const p = JSON.parse(raw);
+    bd.innerHTML = `<div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:14px;color:var(--accent)">${p.title}</div><div style="display:flex;flex-direction:column;gap:0;margin-bottom:14px">${p.steps.map((s,i)=>`<div style="display:flex;gap:10px;font-size:13px;color:var(--light);padding:9px 0;border-bottom:1px solid var(--border)"><span style="color:var(--accent);font-family:'Space Mono',monospace;font-size:10px;flex-shrink:0;margin-top:2px">0${i+1}</span><span>${s}</span></div>`).join('')}</div><div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);padding:10px;background:var(--bg);border-left:2px solid var(--accent);margin-bottom:8px">⏱ ${p.timeline}</div><div style="font-family:'Space Mono',monospace;font-size:10px;color:#f87171;padding:10px;background:var(--bg);border-left:2px solid #f87171">⚠ ${p.warning}</div>`;
+  } catch(e) { bd.innerHTML=`<div style="color:var(--muted)">Error. Try again.</div>`; }
+}
+
+// ── BUSINESS BUILDER ──
+async function doBiz() {
+  const idea = document.getElementById('bizIdea').value.trim();
+  const resources = document.getElementById('bizRes').value.trim();
+  if(!idea){alert('Enter your idea.');return;}
+  const res = document.getElementById('bizResult'); const bd = document.getElementById('bizBody');
+  res.classList.add('show');
+  bd.innerHTML = `<div class="gen"><div class="gen-spin"></div><div class="gen-t">Mapping your business...</div></div>`;
+  const prompt = `You are FLUX business advisor. Map out this idea practically.\nIdea: "${idea}". Resources: "${resources||'not specified'}".\nReply ONLY with valid JSON:\n{"verdict":"honest one-sentence take on viability","steps":["action1","action2","action3","action4","action5"],"pricing":"recommended pricing strategy","firstSale":"exactly how to get first customer"}`;
+  try {
+    const r = await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:500,messages:[{role:'user',content:prompt}]})});
+    const d = await r.json();
+    const raw = d.content.map(c=>c.text||'').join('').replace(/```json|```/g,'').trim();
+    const p = JSON.parse(raw);
+    bd.innerHTML = `<div style="font-family:'Syne',sans-serif;font-size:17px;font-weight:700;margin-bottom:14px;color:var(--white)">${p.verdict}</div><div style="display:flex;flex-direction:column;gap:0;margin-bottom:14px">${p.steps.map((s,i)=>`<div style="display:flex;gap:10px;font-size:13px;color:var(--light);padding:9px 0;border-bottom:1px solid var(--border)"><span style="color:var(--accent);font-family:'Space Mono',monospace;font-size:10px;flex-shrink:0;margin-top:2px">0${i+1}</span><span>${s}</span></div>`).join('')}</div><div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--accent);padding:10px;background:var(--bg);border-left:2px solid var(--accent);margin-bottom:8px">💰 ${p.pricing}</div><div style="font-family:'Space Mono',monospace;font-size:10px;color:#4ade80;padding:10px;background:var(--bg);border-left:2px solid #4ade80">🎯 FIRST SALE: ${p.firstSale}</div>`;
+  } catch(e) { bd.innerHTML=`<div style="color:var(--muted)">Error. Try again.</div>`; }
+}
+
+// ── DAILY STRUCTURE ──
+async function doStructure() {
+  const sched = document.getElementById('strSched').value.trim();
+  const now = document.getElementById('strNow').value.trim();
+  const want = document.getElementById('strWant').value.trim();
+  if(!sched){alert('Fill in your schedule.');return;}
+  const res = document.getElementById('strResult'); const bd = document.getElementById('strBody');
+  res.classList.add('show');
+  bd.innerHTML = `<div class="gen"><div class="gen-spin"></div><div class="gen-t">Building your schedule...</div></div>`;
+  const prompt = `You are FLUX. Build a realistic daily schedule. No 5AM cult.\nSchedule: "${sched}". Currently: "${now}". Wants: "${want}".\nReply ONLY with valid JSON:\n{"schedule":[{"time":"time block","activity":"what to do","note":"short tip"}],"principle":"one sentence philosophy for their day"}`;
+  try {
+    const r = await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:600,messages:[{role:'user',content:prompt}]})});
+    const d = await r.json();
+    const raw = d.content.map(c=>c.text||'').join('').replace(/```json|```/g,'').trim();
+    const p = JSON.parse(raw);
+    bd.innerHTML = `<div style="display:flex;flex-direction:column;gap:5px;margin-bottom:14px">${p.schedule.map(s=>`<div style="display:flex;gap:10px;padding:11px;background:var(--bg);border-left:2px solid var(--border)"><div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--accent);min-width:75px;flex-shrink:0;margin-top:1px">${s.time}</div><div><div style="font-size:13px;color:var(--white);margin-bottom:2px">${s.activity}</div><div style="font-size:11px;color:var(--muted)">${s.note}</div></div></div>`).join('')}</div><div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--accent);padding:13px;background:var(--bg);border-left:2px solid var(--accent)">"${p.principle}"</div>`;
+  } catch(e) { bd.innerHTML=`<div style="color:var(--muted)">Error. Try again.</div>`; }
+}
+
+// ── COMMUNITY ──
+const cMsgs = [
+  {u:'kxai__',t:'bro the business builder just mapped out my whole dropshipping idea. actually useful',c:'#7c6dfa'},
+  {u:'mrcst',t:'3 weeks in. down 6kg already. plan actually made sense for my schedule',c:'#fa6d9a'},
+  {u:'zeyn.r',t:'checked a token my friend sent me. it flagged it immediately. saved me fr',c:'#4ade80'},
+  {u:'drvn.io',t:'the daily structure section is underrated. stopped scrolling for 2 hours every night',c:'#facc15'},
+  {u:'j.rnz',t:'anyone using the money roadmap? told me to start with content creation based on my skills. makes sense',c:'#7c6dfa'},
+  {u:'drek.wav',t:'lowkey better than paying for a course. this actually adapts to what you tell it',c:'#fa6d9a'},
+];
+function initComm() {
+  if(commInited) return; commInited = true;
+  const ms = document.getElementById('commMsgs'); ms.innerHTML = '';
+  cMsgs.forEach((m,i) => setTimeout(() => {
+    ms.innerHTML += `<div class="comm-msg"><div class="comm-av" style="background:${m.c}">${m.u[0].toUpperCase()}</div><div class="comm-b"><div class="comm-n">${m.u}</div><div class="comm-txt">${m.t}</div><div class="comm-tm">${i===0?'just now':i<3?'2 min ago':i<5?'5 min ago':'8 min ago'}</div></div></div>`;
+    ms.scrollTop = ms.scrollHeight;
+  }, i*280));
+}
+function sendComm() {
+  const inp = document.getElementById('commIn'); const val = inp.value.trim(); if(!val) return;
+  const ms = document.getElementById('commMsgs');
+  ms.innerHTML += `<div class="comm-msg"><div class="comm-av" style="background:var(--accent)">Y</div><div class="comm-b"><div class="comm-n">you</div><div class="comm-txt">${val}</div><div class="comm-tm">just now</div></div></div>`;
+  inp.value = ''; ms.scrollTop = ms.scrollHeight;
+}
+
+// ── CHAT (AI brain) ──
+function togChat() { chatOpen=!chatOpen; document.getElementById('chatBox').classList.toggle('open',chatOpen); }
+async function sendChat() {
+  const inp = document.getElementById('chatIn'); const val = inp.value.trim(); if(!val) return;
+  const ms = document.getElementById('chatMs'); const typ = document.getElementById('chatTyp');
+  ms.innerHTML += `<div class="cmsg usr">${val}</div>`; inp.value = ''; ms.scrollTop=ms.scrollHeight; typ.classList.add('show');
+  const prompt = `You are the FLUX support chat on a landing page. FLUX is an AI personal advisor for young people. It helps with: gym plans, crypto scam checking, making money online, business building, looksmaxxing, daily structure. Price: $12.99/month with a 3-day free trial (no card needed). Crypto payments only. Keep replies SHORT (2-3 sentences max). Casual tone. No corporate speak. Answer directly.\n\nUser: "${val}"`;
+  try {
+    const r = await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:150,messages:[{role:'user',content:prompt}]})});
+    const d = await r.json();
+    const reply = d.content.map(c=>c.text||'').join('').trim();
+    typ.classList.remove('show');
+    ms.innerHTML += `<div class="cmsg bot">${reply}</div>`; ms.scrollTop=ms.scrollHeight;
+  } catch(e) { typ.classList.remove('show'); ms.innerHTML+=`<div class="cmsg bot">having a sec — try again.</div>`; }
+}
+
+// ── UPGRADE / PAYMENT ──
+function openUpg(){document.getElementById('upgOv').classList.add('open')}
+function closeUpg(){document.getElementById('upgOv').classList.remove('open')}
+function closeUpgOut(e){if(e.target===document.getElementById('upgOv'))closeUpg()}
+function showMs(n){document.querySelectorAll('.ms').forEach(s=>s.classList.remove('active'));document.getElementById('ms'+n).classList.add('active')}
+function goMs2(){
+  const e=document.getElementById('upEmail').value.trim();
+  const p=document.getElementById('upPass').value.trim();
+  if(!e||!p){alert('Fill in all fields.');return;}
+  if(p.length<8){alert('Password min 8 chars.');return;}
+  showMs(2);
+}
+function selC(btn,c){document.querySelectorAll('.co').forEach(b=>b.classList.remove('sel'));btn.classList.add('sel');selCrypto=c}
+async function goMs3(){showMs(3);await genPayment()}
+async function genPayment(){
+  const ab=document.getElementById('addrBox'); ab.textContent='Generating your address...';
+  try{
+    const r=await fetch('https://api.nowpayments.io/v1/payment',{method:'POST',headers:{'x-api-key':NP_KEY,'Content-Type':'application/json'},body:JSON.stringify({price_amount:PRICE,price_currency:'usd',pay_currency:selCrypto.toLowerCase(),order_id:'flux_'+Date.now(),order_description:'FLUX Monthly'})});
+    const d=await r.json();
+    if(d.pay_address){
+      ab.textContent=d.pay_address;
+      document.getElementById('payAmt').textContent=d.pay_amount+' '+selCrypto;
+      window._pid=d.payment_id; pollPay(d.payment_id);
+    } else { ab.textContent='Error. Try a different currency or contact us.'; }
+  } catch(e){ ab.textContent='Network error. Check connection and try again.'; }
+}
+async function pollPay(pid){
+  const iv=setInterval(async()=>{
+    try{
+      const r=await fetch(`https://api.nowpayments.io/v1/payment/${pid}`,{headers:{'x-api-key':NP_KEY}});
+      const d=await r.json();
+      if(d.payment_status==='confirmed'||d.payment_status==='finished'){clearInterval(iv);showMs(4);}
+    }catch(e){}
+  },10000);
+}
+function doCopyAddr(){
+  const addr=document.getElementById('addrBox').textContent;
+  navigator.clipboard.writeText(addr).then(()=>{const b=document.querySelector('.copy-a');b.textContent='Copied ✓';setTimeout(()=>b.textContent='Copy Address',2000);});
+}
+</script>
+</body>
+</html>
